@@ -19,6 +19,7 @@
 #ifdef ENABLE_AIRCOPY
 	#include "app/aircopy.h"
 #endif
+#include "app/menu.h"
 #include "bsp/dp32g030/gpio.h"
 #include "driver/bk4819.h"
 #include "driver/keyboard.h"
@@ -72,6 +73,7 @@ void BOOT_ProcessMode(BOOT_Mode_t Mode)
 	if (Mode == BOOT_MODE_F_LOCK)
 	{
 		GUI_SelectNextDisplay(DISPLAY_MENU);
+		MENU_ShowCurrentSetting();   // load the selected item's value, as a normal menu entry does
 	}
 	#ifdef ENABLE_AIRCOPY
 		else

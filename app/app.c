@@ -500,7 +500,9 @@ void APP_StartListening(FUNCTION_Type_t function)
 		(gEeprom.DAC_GAIN    << 0));     // AF DAC Gain (after Gain-1 and Gain-2)
 
 #ifdef ENABLE_ENUNCIATE
-	if (gVoiceWriteIndex == 0)       // AM/FM RX mode will be set when the voice has finished
+	// With a voice queued, the RX mode is set when it has finished. With prompts off the
+	// queue is dropped without playing, so set it now or RX stays muted.
+	if (gVoiceWriteIndex == 0 || !gEeprom.VOICE_PROMPT)
 #endif
 		RADIO_SetModulation(gRxVfo->Modulation);  // no need, set it now
 

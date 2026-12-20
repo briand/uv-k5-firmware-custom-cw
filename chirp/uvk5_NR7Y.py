@@ -567,11 +567,9 @@ class UVK5_NR7Y(uvk5_egzumer.UVK5RadioEgzumer):
                 self._set_channel_modulation(mem.number, modulation)
 
             if mem.extra is not None:
-                try:
-                    bw_setting = mem.extra.get("bandwidth")
-                except Exception:
-                    bw_setting = None
-                if bw_setting is not None:
+                # RadioSettingGroup has no get(), so test for the key instead
+                if "bandwidth" in mem.extra:
+                    bw_setting = mem.extra["bandwidth"]
                     filter_opts = CHANNEL_BANDWIDTH_OPTIONS if self._has_extra_filter() else CHANNEL_BANDWIDTH_OPTIONS[:2]
                     bw_idx = filter_opts.index(str(bw_setting.value))
                     self._set_channel_bandwidth_idx(mem.number, bw_idx)

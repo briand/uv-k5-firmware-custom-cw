@@ -129,6 +129,9 @@ static void processFKeyFunction(const KEY_Code_t Key, const bool beep)
 					RADIO_ConfigureSquelchAndOutputPower(gRxVfo);
 					RADIO_SetupRegisters(true);
 
+					if (gMonitor)
+						ACTION_Monitor();   // the setup above closed the squelch, reopen it
+
 					gUpdateDisplay = true;
 				}
 #endif

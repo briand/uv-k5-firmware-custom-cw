@@ -1,4 +1,5 @@
 
+#include "app/action.h"
 #include "app/app.h"
 #include "app/chFrScanner.h"
 #include "functions.h"
@@ -151,6 +152,13 @@ void CHFRSCANNER_Stop(void)
 	}
 
 	RADIO_SetupRegisters(true);
+
+#ifdef ENABLE_CW_MODULATOR
+	// scanning runs squelched, go back to the CW/USB default of open squelch
+	if (gRxVfo->Modulation == MODULATION_CW || gRxVfo->Modulation == MODULATION_USB)
+		ACTION_Monitor();
+#endif
+
 	gUpdateDisplay = true;
 }
 

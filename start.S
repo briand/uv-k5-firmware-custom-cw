@@ -132,114 +132,45 @@ GPIOC:
 
 	.section .text
 
-HandlerNMI:
-	b	.
-
-HandlerHardFault:
-	b	.
-
-HandlerSVCall:
-	b	.
-
-HandlerPendSV:
-	b	.
-
 SystickHandler:
 	bx	lr
 
+@ Unused interrupts all hang here
+HandlerNMI:
+HandlerHardFault:
+HandlerSVCall:
+HandlerPendSV:
 HandlerWWDT:
-	b	.
-
 HandlerIWDT:
-	b	.
-
 HandlerRTC:
-	b	.
-
 HandlerDMA:
-	b	.
-
 HandlerSARADC:
-	b	.
-
 HandlerTIMER_BASE0:
-	b	.
-
 HandlerTIMER_BASE1:
-	b	.
-
 HandlerTIMER_PLUS0:
-	b	.
-
 HandlerTIMER_PLUS1:
-	b	.
-
 HandlerPWM_BASE0:
-	b	.
-
 HandlerPWM_BASE1:
-	b	.
-
 HandlerPWM_PLUS0:
-	b	.
-
 HandlerPWM_PLUS1:
-	b	.
-
 HandlerUART0:
-	b	.
-
 HandlerUART1:
-	b	.
-
 HandlerUART2:
-	b	.
-
 HandlerSPI0:
-	b	.
-
 HandlerSPI1:
-	b	.
-
 HandlerIIC0:
-	b	.
-
 HandlerIIC1:
-	b	.
-
 HandlerCMP:
-	b	.
-
 HandlerTIMER_BASE2:
-	b	.
-
 HandlerGPIOA5:
-	b	.
-
 HandlerGPIOA6:
-	b	.
-
 HandlerGPIOA7:
-	b	.
-
 HandlerGPIOB0:
-	b	.
-
 HandlerGPIOB1:
-	b	.
-
 HandlerGPIOC0:
-	b	.
-
 HandlerGPIOC1:
-	b	.
-
 HandlerGPIOA:
-	b	.
-
 HandlerGPIOB:
-	b	.
-
 HandlerGPIOC:
 	b	.
 

@@ -109,7 +109,7 @@ BSP_HEADERS     := $(patsubst %.def,%.h,$(BSP_HEADERS))
 OBJS =
 # Startup files
 OBJS += start.o
-OBJS += init.o
+OBJS += init.o divsmall.o
 ifeq ($(ENABLE_OVERLAY),1)
 	OBJS += sram-overlay.o
 endif
@@ -292,6 +292,9 @@ endif
 
 ifeq ($(ENABLE_LTO),1)
 	CFLAGS += -flto=auto
+	# Passes that make this firmware bigger even at -Os (measured with GCC 12.2)
+	CFLAGS += -fno-thread-jumps -fno-move-loop-invariants -fno-reorder-blocks
+	CFLAGS += -fno-tree-loop-im -fno-sched-pressure
 else
 	# We get most of the space savings if LTO creates problems
 	CFLAGS += -ffunction-sections -fdata-sections
@@ -462,6 +465,11 @@ CFLAGS += $(EXTRA_CFLAGS)
 
 LDFLAGS =
 LDFLAGS += -z noexecstack -mcpu=cortex-m0 -nostartfiles -Wl,-T,firmware.ld -Wl,--gc-sections
+
+ifeq ($(ENABLE_LTO),1)
+# Optimize the whole program as one unit
+LDFLAGS += -flto-partition=one
+endif
 
 ifeq ($(ENABLE_MAP),1)
 LDFLAGS += -Wl,-Map,$(TARGET).map

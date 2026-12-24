@@ -30,67 +30,57 @@
 // Macro save/load debug logging - set to 1 to enable
 #define CW_MACRO_DEBUG 0
 
-// Morse code lookup table
-// Pattern: LSB first, 0=dit, 1=dah
-typedef struct {
-	char ch;
-	uint8_t length;   // Number of elements (1-6)
-	uint8_t pattern;  // Bit pattern: 0=dit, 1=dah, LSB first
-} MorseCode_t;
-
-// bits in the lookup table are element-order-BACKWARDS, pop the stack.
-static const MorseCode_t MORSE_TABLE[] = {
-	// Letters A-Z (LSB first: bit 0 = first element, 0=dit, 1=dah)
-	{'A', 2, 0b10},      // .-
-	{'B', 4, 0b0001},    // -...
-	{'C', 4, 0b0101},    // -.-.
-	{'D', 3, 0b001},     // -..
-	{'E', 1, 0b0},       // .
-	{'F', 4, 0b0100},    // ..-.
-	{'G', 3, 0b011},     // --.
-	{'H', 4, 0b0000},       // ....
-	{'I', 2, 0b00},       // ..
-	{'J', 4, 0b1110},    // .---
-	{'K', 3, 0b101},     // -.-
-	{'L', 4, 0b0010},    // .-..
-	{'M', 2, 0b11},      // --
-	{'N', 2, 0b01},      // -.
-	{'O', 3, 0b111},     // ---
-	{'P', 4, 0b0110},    // .--.
-	{'Q', 4, 0b1011},    // --.-
-	{'R', 3, 0b010},     // .-.
-	{'S', 3, 0b000},       // ...
-	{'T', 1, 0b1},       // -
-	{'U', 3, 0b100},     // ..-
-	{'V', 4, 0b1000},    // ...-
-	{'W', 3, 0b110},     // .--
-	{'X', 4, 0b1001},    // -..-
-	{'Y', 4, 0b1101},    // -.--
-	{'Z', 4, 0b0011},    // --..
-	// Numbers 0-9
-	{'0', 5, 0b11111},   // -----
-	{'1', 5, 0b11110},   // .----
-	{'2', 5, 0b11100},   // ..---
-	{'3', 5, 0b11000},   // ...--
-	{'4', 5, 0b10000},   // ....-
-	{'5', 5, 0b00000},       // .....
-	{'6', 5, 0b00001},       // -....
-	{'7', 5, 0b00011},      // --...
-	{'8', 5, 0b00111},     // ---..
-	{'9', 5, 0b01111},    // ----.
-	// Punctuation
-	{'/', 5, 0b01001},    // -..-.
-	{'?', 6, 0b001100},    // ..--..
-	{'.', 6, 0b101010},    // .-.-.-
-	{',', 6, 0b110011},    // --..--
-	{'=', 5, 0b10001},    // -...-   BT prosign
-	{'-', 6, 0b100001},   // -....-
-	{'+', 5, 0b01010},   // .-.-. AR prosign
-	{'(', 5, 0b01101},   // -.--.  KN prosign
-	{'&', 5, 0b00010}    // .-...  AS prosign
+// Morse code lookup table, indexed by character from '&' to 'Z'.
+// Pattern: LSB first, 0=dit, 1=dah, with a 1 above the last element to mark
+// the length. 0 means the character has no code.
+#define MORSE_FIRST '&'
+static const uint8_t MORSE_TABLE['Z' - MORSE_FIRST + 1] = {
+	['&' - MORSE_FIRST] = 0b100010,
+	['(' - MORSE_FIRST] = 0b101101,
+	['+' - MORSE_FIRST] = 0b101010,
+	[',' - MORSE_FIRST] = 0b1110011,
+	['-' - MORSE_FIRST] = 0b1100001,
+	['.' - MORSE_FIRST] = 0b1101010,
+	['/' - MORSE_FIRST] = 0b101001,
+	['0' - MORSE_FIRST] = 0b111111,
+	['1' - MORSE_FIRST] = 0b111110,
+	['2' - MORSE_FIRST] = 0b111100,
+	['3' - MORSE_FIRST] = 0b111000,
+	['4' - MORSE_FIRST] = 0b110000,
+	['5' - MORSE_FIRST] = 0b100000,
+	['6' - MORSE_FIRST] = 0b100001,
+	['7' - MORSE_FIRST] = 0b100011,
+	['8' - MORSE_FIRST] = 0b100111,
+	['9' - MORSE_FIRST] = 0b101111,
+	['=' - MORSE_FIRST] = 0b110001,
+	['?' - MORSE_FIRST] = 0b1001100,
+	['A' - MORSE_FIRST] = 0b110,
+	['B' - MORSE_FIRST] = 0b10001,
+	['C' - MORSE_FIRST] = 0b10101,
+	['D' - MORSE_FIRST] = 0b1001,
+	['E' - MORSE_FIRST] = 0b10,
+	['F' - MORSE_FIRST] = 0b10100,
+	['G' - MORSE_FIRST] = 0b1011,
+	['H' - MORSE_FIRST] = 0b10000,
+	['I' - MORSE_FIRST] = 0b100,
+	['J' - MORSE_FIRST] = 0b11110,
+	['K' - MORSE_FIRST] = 0b1101,
+	['L' - MORSE_FIRST] = 0b10010,
+	['M' - MORSE_FIRST] = 0b111,
+	['N' - MORSE_FIRST] = 0b101,
+	['O' - MORSE_FIRST] = 0b1111,
+	['P' - MORSE_FIRST] = 0b10110,
+	['Q' - MORSE_FIRST] = 0b11011,
+	['R' - MORSE_FIRST] = 0b1010,
+	['S' - MORSE_FIRST] = 0b1000,
+	['T' - MORSE_FIRST] = 0b11,
+	['U' - MORSE_FIRST] = 0b1100,
+	['V' - MORSE_FIRST] = 0b11000,
+	['W' - MORSE_FIRST] = 0b1110,
+	['X' - MORSE_FIRST] = 0b11001,
+	['Y' - MORSE_FIRST] = 0b11101,
+	['Z' - MORSE_FIRST] = 0b10011,
 };
-
-#define MORSE_TABLE_SIZE (sizeof(MORSE_TABLE) / sizeof(MORSE_TABLE[0]))
 
 // Encoder state machine
 static uint8_t s_encoder_pattern = 0;  // Accumulated pattern
@@ -122,17 +112,15 @@ static const uint16_t MACRO_ADDRS[CW_MACRO_COUNT] = {
 	CW_MACRO4_EEPROM_ADDR
 };
 
+static uint8_t CW_MorseCode(char ch)
+{
+	const unsigned int i = (unsigned int)ch - MORSE_FIRST;
+	return (i < sizeof(MORSE_TABLE)) ? MORSE_TABLE[i] : 0;
+}
+
 bool CW_ValidateChar(char ch)
 {
-	// A-Z
-	if (ch >= 'A' && ch <= 'Z') return true;
-	// '+' (43) through '9' (57): +,-./ and 0-9, all contiguous and all valid
-	if (ch >= '+' && ch <= '9') return true;
-	if (ch == '&') return true;
-	if (ch == '(') return true;
-	if (ch == '=') return true;
-	if (ch == '?') return true;
-	return false;
+	return CW_MorseCode(ch) != 0;
 }
 
 uint8_t compute_macro_checksum(const uint8_t *block, uint8_t length)
@@ -340,12 +328,12 @@ static char CW_DecodePattern(uint8_t pattern, uint8_t length)
 	if (length == 0 || length > 6)
 		return 0;
 	
-	for (unsigned int i = 0; i < MORSE_TABLE_SIZE; i++) {
-		if (MORSE_TABLE[i].length == length && MORSE_TABLE[i].pattern == pattern) {
-			return MORSE_TABLE[i].ch;
-		}
+	const uint8_t code = (1U << length) | pattern;
+	for (unsigned int i = 0; i < sizeof(MORSE_TABLE); i++) {
+		if (MORSE_TABLE[i] == code)
+			return MORSE_FIRST + i;
 	}
-	
+
 	return 0;  // Unknown pattern
 }
 
@@ -355,14 +343,16 @@ bool CW_GetMorseForChar(char ch, uint8_t *pattern, uint8_t *length)
 	if (pattern == NULL || length == NULL)
 		return false;
 
-	for (unsigned int i = 0; i < MORSE_TABLE_SIZE; i++) {
-		if (MORSE_TABLE[i].ch == ch) {
-			*pattern = MORSE_TABLE[i].pattern;
-			*length = MORSE_TABLE[i].length;
-			return true;
-		}
-	}
-	return false;
+	uint8_t code = CW_MorseCode(ch);
+	if (code == 0)
+		return false;
+
+	uint8_t len = 0;
+	while ((code >> len) > 1)
+		len++;
+	*pattern = code ^ (1U << len);
+	*length = len;
+	return true;
 }
 
 void CW_EncoderProcessElement(CW_ElementType_t element)
